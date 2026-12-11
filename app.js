@@ -92,17 +92,15 @@ fileInput.addEventListener('change', (e) => {
     header: true,
     delimiter: ';',
     skipEmptyLines: 'greedy',
-    encoding: 'windows-1251', // Важно для корректного чтения кириллицы из Excel
-    transformHeader: h => h.trim().replace(/^"|"$/g, ''), // убираем кавычки из заголовков
+    encoding: 'windows-1251',
+    transformHeader: h => h.trim().replace(/^"|"$/g, ''),
     transform: v => {
-      // убираем обрамляющие кавычки из значений, если они там есть
       if (typeof v === 'string') {
         return v.replace(/^"|"$/g, '').trim();
       }
       return v;
     },
     complete: (res) => {
-      // убираем строки без ключевых полей и с некорректной структурой
       allRows = res.data.filter(r =>
         r && r['Организация'] && r['ФН'] &&
         Object.keys(r).length >= COLUMNS.length
@@ -113,7 +111,6 @@ fileInput.addEventListener('change', (e) => {
       btnOfd.disabled = loaded === 0;
       exportBtn.disabled = true;
 
-      // сбрасываем активный режим и таблицу при загрузке нового файла
       currentMode = null;
       btnFn.classList.remove('active');
       btnOfd.classList.remove('active');
@@ -122,7 +119,7 @@ fileInput.addEventListener('change', (e) => {
       tableEl.querySelector('tbody').innerHTML = '';
 
       if (loaded === 0) {
-        summaryEl.innerHTML = `<span style="color:#b91c1c">Ошибка: не удалось распознать данные в файле. Проверьте, что это CSV с разделителем ";"</span>`;
+        summaryEl.innerHTML = `<span style="color:#b91c1c">Ошибка: не удалось распознать данные. Проверьте, что это CSV с разделителем ";"</span>`;
       } else {
         summaryEl.innerHTML = `Загружено строк: <b>${loaded}</b>` +
           (res.errors.length ? ` (пропущено с ошибками: ${res.errors.length})` : '');
@@ -162,7 +159,6 @@ function applyFilter() {
   const dateField = currentMode === 'fn' ? 'Окончание ФН' : 'Конец подписки';
 
   filteredRows = allRows.filter(row => {
-    // 1) текстовый поиск
     if (q) {
       const hay = [
         row['ИНН'], row['Организация'], row['Адрес установки'],
@@ -170,9 +166,8 @@ function applyFilter() {
       ].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
     }
-    // 2) попадание в выбранный месяц по выбранному критерию
     if (!inMonth(row[dateField], month)) return false;
-    // 3) опционально — только просроченные
+    
     const status = rowStatus(row);
     if (onlyOverdue && status !== 'overdue') return false;
     return true;
