@@ -91,24 +91,30 @@ fileInput.addEventListener('change', (e) => {
   }
   fileName.textContent = file.name;
 
-  Papa.parse(file, {
+    Papa.parse(file, {
     header: true,
     delimiter: ';',
     skipEmptyLines: 'greedy',
-    transformHeader: h => h.trim().replace(/^"|"$/g, ''),
-    transform: v => (typeof v === 'string' ? v.trim() : v),
+    encoding: 'windows-1251', // <-- Важно для корректного чтения кириллицы из Excel
+    transformHeader: h => h.trim().replace(/^"|"$/g, ''), // убираем кавычки из заголовков
+    transform: v => {
+      // убираем кавычки из значений, если они там есть
+      if (typeof v === 'string') {
+        return v.replace(/^"|"$/g, '').trim();
+      }
+      return v;
+    },
     complete: (res) => {
-      // убираем строки без ключевых полей и с некорректной структурой
+      // Проверяем, что поля действительно называются 'Организация' и 'ФН'
       allRows = res.data.filter(r =>
-        r && r['Организация'] && r['ФН'] &&
-        Object.keys(r).length >= COLUMNS.length
+        r && r['Организация'] && r['ФН'] && Object.keys(r).length >= COLUMNS.length
       );
+      
       const loaded = allRows.length;
       btnFn.disabled  = loaded === 0;
       btnOfd.disabled = loaded === 0;
       exportBtn.disabled = true;
 
-      // сбрасываем активный режим и таблицу при загрузке нового файла
       currentMode = null;
       btnFn.classList.remove('active');
       btnOfd.classList.remove('active');
@@ -116,14 +122,17 @@ fileInput.addEventListener('change', (e) => {
       tableEl.querySelector('thead').innerHTML = '';
       tableEl.querySelector('tbody').innerHTML = '';
 
-      summaryEl.innerHTML = `Загружено строк: <b>${loaded}</b>` +
-        (res.errors.length ? ` (пропущено с ошибками: ${res.errors.length})` : '');
+      if (loaded === 0) {
+        summaryEl.innerHTML = `<span style="color:red">Ошибка: не удалось распознать данные в файле. Проверьте, что это CSV с разделителем ";"</span>`;
+      } else {
+        summaryEl.innerHTML = `Загружено строк: <b>${loaded}</b>` +
+          (res.errors.length ? ` (пропущено с ошибками: ${res.errors.length})` : '');
+      }
     },
     error: (err) => {
       alert('Ошибка чтения файла: ' + err.message);
     }
   });
-});
 
 // ---------- Режимы отбора ----------
 function setMode(mode) {
