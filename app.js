@@ -61,8 +61,6 @@ function dateNum(s) {
 }
 
 // Статус записи относительно сегодня: 'overdue' | 'active'
-// Смотрим на самую раннюю из релевантных дат (ФН и подписка):
-// если она уже прошла — просрочено; иначе — действует.
 function rowStatus(row) {
   const nums = [row['Окончание ФН'], row['Конец подписки']]
     .map(dateNum).filter(n => n !== null);
@@ -79,7 +77,6 @@ function esc(v) {
 }
 
 // ---------- Кнопка загрузки CSV ----------
-// Клик по кнопке открывает системный диалог выбора файла
 btnLoad.addEventListener('click', () => fileInput.click());
 
 // ---------- Загрузка CSV ----------
@@ -91,23 +88,24 @@ fileInput.addEventListener('change', (e) => {
   }
   fileName.textContent = file.name;
 
-    Papa.parse(file, {
+  Papa.parse(file, {
     header: true,
     delimiter: ';',
     skipEmptyLines: 'greedy',
-    encoding: 'windows-1251', // <-- Важно для корректного чтения кириллицы из Excel
+    encoding: 'windows-1251', // Важно для корректного чтения кириллицы из Excel
     transformHeader: h => h.trim().replace(/^"|"$/g, ''), // убираем кавычки из заголовков
     transform: v => {
-      // убираем кавычки из значений, если они там есть
+      // убираем обрамляющие кавычки из значений, если они там есть
       if (typeof v === 'string') {
         return v.replace(/^"|"$/g, '').trim();
       }
       return v;
     },
     complete: (res) => {
-      // Проверяем, что поля действительно называются 'Организация' и 'ФН'
+      // убираем строки без ключевых полей и с некорректной структурой
       allRows = res.data.filter(r =>
-        r && r['Организация'] && r['ФН'] && Object.keys(r).length >= COLUMNS.length
+        r && r['Организация'] && r['ФН'] &&
+        Object.keys(r).length >= COLUMNS.length
       );
       
       const loaded = allRows.length;
@@ -115,6 +113,7 @@ fileInput.addEventListener('change', (e) => {
       btnOfd.disabled = loaded === 0;
       exportBtn.disabled = true;
 
+      // сбрасываем активный режим и таблицу при загрузке нового файла
       currentMode = null;
       btnFn.classList.remove('active');
       btnOfd.classList.remove('active');
@@ -123,7 +122,7 @@ fileInput.addEventListener('change', (e) => {
       tableEl.querySelector('tbody').innerHTML = '';
 
       if (loaded === 0) {
-        summaryEl.innerHTML = `<span style="color:red">Ошибка: не удалось распознать данные в файле. Проверьте, что это CSV с разделителем ";"</span>`;
+        summaryEl.innerHTML = `<span style="color:#b91c1c">Ошибка: не удалось распознать данные в файле. Проверьте, что это CSV с разделителем ";"</span>`;
       } else {
         summaryEl.innerHTML = `Загружено строк: <b>${loaded}</b>` +
           (res.errors.length ? ` (пропущено с ошибками: ${res.errors.length})` : '');
@@ -133,6 +132,7 @@ fileInput.addEventListener('change', (e) => {
       alert('Ошибка чтения файла: ' + err.message);
     }
   });
+});
 
 // ---------- Режимы отбора ----------
 function setMode(mode) {
