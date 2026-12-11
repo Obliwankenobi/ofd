@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Проверка окончаний ФН и подписок</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="https://cdn.jsdelivr.net/npm/papaparse@5.4.1/papaparse.min.js"></script>
+</head>
+<body>
+  <header>
+    <h1>Проверка окончаний ФН и подписок</h1>
+    <p class="subtitle">Загрузите CSV — файл обрабатывается локально в браузере, никуда не отправляется</p>
+  </header>
+
+  <main>
+    <section class="controls">
+      <div class="control-group">
+        <label>Загрузка данных:</label>
+        <div class="file-row">
+          <input type="file" id="fileInput" accept=".csv,text/csv" hidden>
+          <button type="button" id="btnLoad" class="load-btn">
+            📂 Загрузить CSV
+          </button>
+          <span id="fileName" class="file-name">файл не выбран</span>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="monthInput">Месяц отбора:</label>
+        <input type="month" id="monthInput">
+      </div>
+
+      <div class="control-group">
+        <label>Отбор за месяц:</label>
+        <div class="mode-buttons">
+          <button type="button" id="btnFn" class="mode-btn" disabled>
+            Окончание ФН в этом месяце
+          </button>
+          <button type="button" id="btnOfd" class="mode-btn" disabled>
+            Окончание подписки ОФД в этом месяце
+          </button>
+        </div>
+      </div>
+
+      <div class="control-group">
+        <label for="searchInput">Поиск (ИНН / организация / адрес):</label>
+        <input type="text" id="searchInput" placeholder="например, ЯНТАРЬ или 3812079345">
+      </div>
+
+      <div class="control-group">
+        <label>Опции:</label>
+        <label class="checkbox">
+          <input type="checkbox" id="chkOverdue"> Только просроченные
+        </label>
+      </div>
+
+      <div class="control-group">
+        <label>&nbsp;</label>
+        <div class="button-row">
+          <button id="resetBtn">Сбросить</button>
+          <button id="exportBtn" disabled>Экспорт в CSV</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="summary" id="summary"></section>
+
+    <section class="table-wrap">
+      <table id="resultTable">
+        <thead></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
